@@ -91,7 +91,7 @@ interface GameContextValue {
   trackCount: number;
 
   // Actions
-  initGame: (seed?: number) => void;
+  initGame: (seed?: number) => Promise<void>;
   buildTrack: (positions: GridPosition[]) => number; // returns cost
   buildStation: (pos: GridPosition, type: StationType) => boolean;
   buyTrain: (locomotive: Locomotive, stationId: string) => boolean;

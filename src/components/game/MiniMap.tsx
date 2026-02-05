@@ -1,75 +1,44 @@
 'use client';
 
 import React, { useRef, useEffect, useCallback } from 'react';
-import { MapData, TerrainType } from '@/engine/types/grid';
-import { TrackPiece } from '@/engine/types/track';
-import { Station } from '@/engine/types/station';
-import { City } from '@/engine/types/economy';
-import { screenToGrid } from './utils';
-
-// ── Minimap terrain colors ───────────────────────────────────────────────
+import { TerrainType } from '@/engine/types/grid';
+import { useGameContext } from '@/context/GameContext';
+import { gridToScreen, screenToGrid } from './utils';
 
 const MINI_COLORS: Record<TerrainType, string> = {
-  [TerrainType.GRASS]:    '#4CAF50',
-  [TerrainType.WATER]:    '#2196F3',
-  [TerrainType.FOREST]:   '#1B5E20',
-  [TerrainType.HILLS]:    '#8D6E63',
+  [TerrainType.GRASS]: '#4CAF50',
+  [TerrainType.WATER]: '#2196F3',
+  [TerrainType.FOREST]: '#1B5E20',
+  [TerrainType.HILLS]: '#8D6E63',
   [TerrainType.MOUNTAIN]: '#78909C',
-  [TerrainType.SAND]:     '#FFD54F',
-  [TerrainType.DESERT]:   '#E65100',
+  [TerrainType.SAND]: '#FFD54F',
+  [TerrainType.DESERT]: '#E65100',
 };
 
-// ── Props ────────────────────────────────────────────────────────────────
+const MINIMAP_SIZE = 180;
 
-export interface MiniMapProps {
-  map: MapData | null;
-  tracks: TrackPiece[];
-  stations: Station[];
-  cities: City[];
-  cameraX: number;
-  cameraY: number;
-  zoom: number;
-  canvasWidth: number;
-  canvasHeight: number;
-  onNavigate?: (gx: number, gy: number) => void;
-}
-
-// ── Component ────────────────────────────────────────────────────────────
-
-const MINIMAP_SIZE = 200;
-
-export function MiniMap({
-  map,
-  tracks,
-  stations,
-  cities,
-  cameraX,
-  cameraY,
-  zoom,
-  canvasWidth,
-  canvasHeight,
-  onNavigate,
-}: MiniMapProps) {
+export default function MiniMap() {
+  const { gameStateRef, cameraRef, terrainDirty, tracksDirty, buildingsDirty } = useGameContext();
   const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  const tileSize = map ? MINIMAP_SIZE / Math.max(map.width, map.height) : 1;
-
-  // ── Render minimap ───────────────────────────────────────────────────
+  const rafId = useRef<number>(0);
 
   const draw = useCallback(() => {
     const canvas = canvasRef.current;
-    if (!canvas || !map) return;
+    const state = gameStateRef.current;
+    if (!canvas || !state?.map) return;
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const ts = tileSize;
+    const map = state.map;
+    const ts = MINIMAP_SIZE / Math.max(map.width, map.height);
+    const cam = cameraRef.current;
 
     // Background
-    ctx.fillStyle = 'rgba(20, 20, 30, 0.85)';
+    ctx.fillStyle = 'rgba(20, 20, 30, 0.9)';
     ctx.fillRect(0, 0, MINIMAP_SIZE, MINIMAP_SIZE);
 
-    // Terrain dots
+    // Terrain
     for (let gy = 0; gy < map.height; gy++) {
       for (let gx = 0; gx < map.width; gx++) {
         const tile = map.tiles[gy]?.[gx];
@@ -79,84 +48,89 @@ export function MiniMap({
       }
     }
 
-    // Tracks (red lines)
+    // Tracks
     ctx.fillStyle = '#F44336';
-    for (const track of tracks) {
+    state.trackPieces.forEach(track => {
       ctx.fillRect(
         track.position.x * ts,
         track.position.y * ts,
         Math.max(1, Math.ceil(ts)),
         Math.max(1, Math.ceil(ts))
       );
-    }
+    });
 
-    // Cities / stations (white dots)
+    // Cities
     ctx.fillStyle = '#FFFFFF';
-    for (const city of cities) {
+    for (const city of state.cities) {
       const size = Math.max(2, ts * 2);
       ctx.beginPath();
       ctx.arc(city.position.x * ts + ts / 2, city.position.y * ts + ts / 2, size, 0, Math.PI * 2);
       ctx.fill();
     }
 
+    // Stations
     ctx.fillStyle = '#FFEB3B';
-    for (const station of stations) {
+    for (const station of state.stations) {
       const size = Math.max(1.5, ts * 1.5);
-      ctx.fillRect(
-        station.position.x * ts - size / 2,
-        station.position.y * ts - size / 2,
-        size,
-        size
-      );
+      ctx.fillRect(station.position.x * ts - size / 2, station.position.y * ts - size / 2, size, size);
     }
 
-    // Viewport rectangle (bounding box of visible grid area)
-    // Because isometric projection rotates the grid, the viewport in grid space
-    // is a diamond. We approximate with a bounding rectangle from all 4 corners.
-    const topLeft = screenToGrid(0, 0, cameraX, cameraY, zoom);
-    const topRight = screenToGrid(canvasWidth, 0, cameraX, cameraY, zoom);
-    const bottomLeft = screenToGrid(0, canvasHeight, cameraX, cameraY, zoom);
-    const bottomRight = screenToGrid(canvasWidth, canvasHeight, cameraX, cameraY, zoom);
+    // Trains
+    ctx.fillStyle = '#FF5722';
+    for (const train of state.trains) {
+      ctx.beginPath();
+      ctx.arc(train.position.x * ts + ts / 2, train.position.y * ts + ts / 2, Math.max(2, ts), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Viewport rectangle
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const topLeft = screenToGrid(0, 0, cam.x, cam.y, cam.zoom);
+    const topRight = screenToGrid(w, 0, cam.x, cam.y, cam.zoom);
+    const bottomLeft = screenToGrid(0, h, cam.x, cam.y, cam.zoom);
+    const bottomRight = screenToGrid(w, h, cam.x, cam.y, cam.zoom);
 
     const minGX = Math.min(topLeft.x, topRight.x, bottomLeft.x, bottomRight.x);
     const maxGX = Math.max(topLeft.x, topRight.x, bottomLeft.x, bottomRight.x);
     const minGY = Math.min(topLeft.y, topRight.y, bottomLeft.y, bottomRight.y);
     const maxGY = Math.max(topLeft.y, topRight.y, bottomLeft.y, bottomRight.y);
 
-    ctx.strokeStyle = '#FFFFFF';
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)';
     ctx.lineWidth = 1.5;
-    ctx.strokeRect(
-      minGX * ts,
-      minGY * ts,
-      (maxGX - minGX) * ts,
-      (maxGY - minGY) * ts
-    );
-  }, [map, tracks, stations, cities, cameraX, cameraY, zoom, canvasWidth, canvasHeight, tileSize]);
+    ctx.strokeRect(minGX * ts, minGY * ts, (maxGX - minGX) * ts, (maxGY - minGY) * ts);
+
+    rafId.current = requestAnimationFrame(draw);
+  }, [gameStateRef, cameraRef]);
 
   useEffect(() => {
-    draw();
+    rafId.current = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(rafId.current);
   }, [draw]);
 
-  // ── Click to navigate ────────────────────────────────────────────────
+  const handleClick = useCallback((e: React.MouseEvent) => {
+    const state = gameStateRef.current;
+    if (!state?.map) return;
+    const rect = canvasRef.current?.getBoundingClientRect();
+    if (!rect) return;
 
-  const handleClick = useCallback(
-    (e: React.MouseEvent) => {
-      if (!onNavigate || !map) return;
-      const rect = canvasRef.current?.getBoundingClientRect();
-      if (!rect) return;
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    const ts = MINIMAP_SIZE / Math.max(state.map.width, state.map.height);
+    const gx = Math.floor(mx / ts);
+    const gy = Math.floor(my / ts);
 
-      const mx = e.clientX - rect.left;
-      const my = e.clientY - rect.top;
-      const gx = Math.floor(mx / tileSize);
-      const gy = Math.floor(my / tileSize);
-
-      onNavigate(gx, gy);
-    },
-    [onNavigate, map, tileSize]
-  );
+    // Center camera on clicked grid position
+    const screen = gridToScreen(gx, gy);
+    cameraRef.current.x = -screen.x * cameraRef.current.zoom + window.innerWidth / 2;
+    cameraRef.current.y = -screen.y * cameraRef.current.zoom + window.innerHeight / 2;
+    terrainDirty.current = true;
+    tracksDirty.current = true;
+    buildingsDirty.current = true;
+  }, [gameStateRef, cameraRef, terrainDirty, tracksDirty, buildingsDirty]);
 
   return (
-    <div className="absolute bottom-4 right-4 z-50 rounded-lg overflow-hidden shadow-lg border border-gray-700">
+    <div className="fixed bottom-4 right-4 z-40 rounded-lg overflow-hidden shadow-lg border border-gray-700">
       <canvas
         ref={canvasRef}
         width={MINIMAP_SIZE}

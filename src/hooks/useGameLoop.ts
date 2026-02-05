@@ -20,7 +20,7 @@ const SPEED_DAYS_PER_SECOND: Record<number, number> = {
 export function useGameLoop() {
   const {
     gameStateRef, setMoney, setDateString, gameSpeed, isPaused,
-    setTrainCount, addNotification, isGameInitialized,
+    addNotification, isGameInitialized,
     tracksDirty, buildingsDirty,
   } = useGameContext();
 
