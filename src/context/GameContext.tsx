@@ -223,18 +223,12 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     gameStateRef.current = state;
     setMoney(500000);
     setDateString('January 1830');
-    setIsGameInitialized(true);
-    terrainDirty.current = true;
-    buildingsDirty.current = true;
 
-    // Center camera on map center
-    // gridToScreen: worldX = (gx-gy)*HALF_TILE_W, worldY = (gx+gy)*HALF_TILE_H - elev*8
-    // Rendering formula: screenPx = worldPos * zoom + camera
-    // Solving for camera: camera = screenCenter - worldPos * zoom
+    // Center camera on map center BEFORE setting dirty flags
     const cx = config.width / 2;
     const cy = config.height / 2;
-    const worldX = (cx - cy) * 32;  // 0 for square map
-    const worldY = (cx + cy) * 19.2 - 1 * 8; // ~elevation 1 for typical land
+    const worldX = (cx - cy) * 32;
+    const worldY = (cx + cy) * 19.2 - 1 * 8;
     const zoom = 0.6;
     const screenW = typeof window !== 'undefined' ? window.innerWidth : 1280;
     const screenH = typeof window !== 'undefined' ? window.innerHeight : 720;
@@ -243,6 +237,12 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       y: screenH / 2 - worldY * zoom,
       zoom,
     };
+
+    // Now mark dirty and enable rendering
+    terrainDirty.current = true;
+    tracksDirty.current = true;
+    buildingsDirty.current = true;
+    setIsGameInitialized(true);
 
     addNotification('Welcome to Railroad Tycoon! Build your empire.', 'info');
   }, [addNotification]);
