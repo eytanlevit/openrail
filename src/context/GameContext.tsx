@@ -228,12 +228,20 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     buildingsDirty.current = true;
 
     // Center camera on map center
-    const centerX = config.width / 2;
-    const centerY = config.height / 2;
+    // gridToScreen: worldX = (gx-gy)*HALF_TILE_W, worldY = (gx+gy)*HALF_TILE_H - elev*8
+    // Rendering formula: screenPx = worldPos * zoom + camera
+    // Solving for camera: camera = screenCenter - worldPos * zoom
+    const cx = config.width / 2;
+    const cy = config.height / 2;
+    const worldX = (cx - cy) * 32;  // 0 for square map
+    const worldY = (cx + cy) * 19.2 - 1 * 8; // ~elevation 1 for typical land
+    const zoom = 0.6;
+    const screenW = typeof window !== 'undefined' ? window.innerWidth : 1280;
+    const screenH = typeof window !== 'undefined' ? window.innerHeight : 720;
     cameraRef.current = {
-      x: -(centerX - centerY) * 32,
-      y: -(centerX + centerY) * 19.2,
-      zoom: 0.6,
+      x: screenW / 2 - worldX * zoom,
+      y: screenH / 2 - worldY * zoom,
+      zoom,
     };
 
     addNotification('Welcome to Railroad Tycoon! Build your empire.', 'info');

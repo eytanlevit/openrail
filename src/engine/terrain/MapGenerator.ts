@@ -257,7 +257,7 @@ export function generateMap(config: MapConfig): MapData {
         y / config.height,
         (config.height - 1 - y) / config.height,
       );
-      const edgeFactor = Math.min(1, edgeDist * 5); // Fade in over ~20% of map edge
+      const edgeFactor = Math.min(1, edgeDist * 8); // Fade in over ~12% of map edge
       const finalElevation = elevation * edgeFactor;
 
       const terrain = classifyTerrain(finalElevation, moisture, config);

@@ -45,7 +45,7 @@ export const DEFAULT_MAP_CONFIG: MapConfig = {
   width: 120,
   height: 120,
   seed: 42,
-  waterLevel: 0.3,
+  waterLevel: 0.2,
   forestDensity: 0.25,
   hilliness: 0.4,
 };
