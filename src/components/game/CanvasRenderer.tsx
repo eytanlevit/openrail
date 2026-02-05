@@ -2,7 +2,7 @@
 
 import React, { useRef, useEffect, useCallback, useImperativeHandle, forwardRef } from 'react';
 import { RenderStyle } from './styles/RenderStyle';
-import { gridToScreen, isInViewport, getVisibleTileRange } from './utils';
+import { gridToScreen, screenToGrid, isInViewport, getVisibleTileRange } from './utils';
 import {
   LAYER_COUNT,
   CanvasLayer,
@@ -395,7 +395,6 @@ export const CanvasRenderer = forwardRef<CanvasRendererHandle, CanvasRendererPro
               lastMouseY.current = e.clientY;
               dirty.current.fill(true);
             } else if (onTileDrag) {
-              const { screenToGrid } = require('./utils');
               const rect = containerRef.current?.getBoundingClientRect();
               if (rect) {
                 const grid = screenToGrid(
@@ -423,7 +422,6 @@ export const CanvasRenderer = forwardRef<CanvasRendererHandle, CanvasRendererPro
 
         // Left click release without drag: tile click
         if (e.button === 0 && !isDragging.current && onTileClick) {
-          const { screenToGrid } = require('./utils');
           const rect = containerRef.current?.getBoundingClientRect();
           if (rect) {
             const grid = screenToGrid(
