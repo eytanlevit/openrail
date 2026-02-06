@@ -168,24 +168,30 @@ export const ProceduralStyle: RenderStyle = {
 
     // Helper for curved track
     const drawCurve = (startDx: number, startDy: number, endDx: number, endDy: number) => {
+      // Control point = shared diamond vertex between the two edges
+      const cpx = (startDx + endDx) * hw;
+      const cpy = (startDy + endDy) * hh;
+
       // Tie bed (thick curve)
       ctx.strokeStyle = '#6D4C41';
       ctx.lineWidth = zoom * 6;
       ctx.beginPath();
       ctx.moveTo(startDx * hw, startDy * hh);
-      ctx.quadraticCurveTo(0, 0, endDx * hw, endDy * hh);
+      ctx.quadraticCurveTo(cpx, cpy, endDx * hw, endDy * hh);
       ctx.stroke();
 
-      // Rails
+      // Rails — offset perpendicular at start, control, and end
       ctx.strokeStyle = '#AAAAAA';
       ctx.lineWidth = zoom * 1.5;
       for (const offset of [-railGap, railGap]) {
+        const rcpx = cpx + (startDy + endDy) * 0.5 * offset;
+        const rcpy = cpy - (startDx + endDx) * 0.5 * offset;
         ctx.beginPath();
         ctx.moveTo(
           startDx * hw + startDy * offset,
           startDy * hh + (-startDx) * offset
         );
-        ctx.quadraticCurveTo(offset * 0.5, offset * 0.5, endDx * hw + endDy * offset, endDy * hh + (-endDx) * offset);
+        ctx.quadraticCurveTo(rcpx, rcpy, endDx * hw + endDy * offset, endDy * hh + (-endDx) * offset);
         ctx.stroke();
       }
     };
