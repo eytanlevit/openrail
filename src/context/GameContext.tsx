@@ -287,13 +287,9 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
         const neighborKey = posKey(nx, ny);
         const neighborTrack = state.trackPieces.get(neighborKey);
         if (neighborTrack) {
-          // Check if neighbor connects toward us
-          const oppositeDir = dir === Direction.NORTH ? Direction.SOUTH
-            : dir === Direction.SOUTH ? Direction.NORTH
-            : dir === Direction.EAST ? Direction.WEST : Direction.EAST;
-          if (neighborTrack.connections.includes(oppositeDir)) {
-            connections.push(dir);
-          }
+          // Connect to any adjacent track — the neighbor update pass
+          // will add the reverse connection to the neighbor piece
+          connections.push(dir);
         }
         // Also connect if next position in the build list
         const posIndex = positions.indexOf(pos);
