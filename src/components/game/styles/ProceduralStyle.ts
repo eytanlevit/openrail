@@ -191,11 +191,11 @@ export const ProceduralStyle: RenderStyle = {
     };
 
     // Direction vectors in screen space (isometric)
-    // N = top-left, S = bottom-right, E = top-right, W = bottom-left
-    const N = { dx: -0.5, dy: -0.5 };
-    const S = { dx: 0.5, dy: 0.5 };
-    const E = { dx: 0.5, dy: -0.5 };
-    const W = { dx: -0.5, dy: 0.5 };
+    // N = up-right (y-1), S = down-left (y+1), E = down-right (x+1), W = up-left (x-1)
+    const N = { dx: 0.5, dy: -0.5 };
+    const S = { dx: -0.5, dy: 0.5 };
+    const E = { dx: 0.5, dy: 0.5 };
+    const W = { dx: -0.5, dy: -0.5 };
 
     switch (track.type) {
       case TrackType.STRAIGHT_NS:

@@ -247,10 +247,10 @@ export const IsoCityStyle: RenderStyle = {
     ctx.save();
     ctx.translate(sx, sy);
 
-    const N = { dx: -0.5, dy: -0.5 };
-    const S = { dx: 0.5, dy: 0.5 };
-    const E = { dx: 0.5, dy: -0.5 };
-    const W = { dx: -0.5, dy: 0.5 };
+    const N = { dx: 0.5, dy: -0.5 };
+    const S = { dx: -0.5, dy: 0.5 };
+    const E = { dx: 0.5, dy: 0.5 };
+    const W = { dx: -0.5, dy: -0.5 };
 
     const drawStraight = (from: { dx: number; dy: number }, to: { dx: number; dy: number }) => {
       // Ballast (wide, light gray)
