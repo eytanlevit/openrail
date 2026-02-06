@@ -289,16 +289,12 @@ export const IsoCityStyle: RenderStyle = {
     };
 
     const drawCurve = (from: { dx: number; dy: number }, to: { dx: number; dy: number }) => {
-      // Control point = shared diamond vertex between the two edges
-      const cpx = (from.dx + to.dx) * hw;
-      const cpy = (from.dy + to.dy) * hh;
-
       // Ballast
       ctx.strokeStyle = '#9E9E9E';
       ctx.lineWidth = zoom * 8;
       ctx.beginPath();
       ctx.moveTo(from.dx * hw, from.dy * hh);
-      ctx.quadraticCurveTo(cpx, cpy, to.dx * hw, to.dy * hh);
+      ctx.quadraticCurveTo(0, 0, to.dx * hw, to.dy * hh);
       ctx.stroke();
 
       // Ties
@@ -307,22 +303,20 @@ export const IsoCityStyle: RenderStyle = {
       ctx.setLineDash([zoom * 2, zoom * 4]);
       ctx.beginPath();
       ctx.moveTo(from.dx * hw, from.dy * hh);
-      ctx.quadraticCurveTo(cpx, cpy, to.dx * hw, to.dy * hh);
+      ctx.quadraticCurveTo(0, 0, to.dx * hw, to.dy * hh);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Rails — offset perpendicular at start, control, and end
+      // Rails
       ctx.strokeStyle = '#BDBDBD';
       ctx.lineWidth = zoom * 1.5;
       for (const offset of [-railGap, railGap]) {
-        const rcpx = cpx + (from.dy + to.dy) * 0.5 * offset;
-        const rcpy = cpy - (from.dx + to.dx) * 0.5 * offset;
         ctx.beginPath();
         ctx.moveTo(
           from.dx * hw + from.dy * offset,
           from.dy * hh + (-from.dx) * offset
         );
-        ctx.quadraticCurveTo(rcpx, rcpy, to.dx * hw + to.dy * offset, to.dy * hh + (-to.dx) * offset);
+        ctx.quadraticCurveTo(offset * 0.5, offset * 0.5, to.dx * hw + to.dy * offset, to.dy * hh + (-to.dx) * offset);
         ctx.stroke();
       }
     };

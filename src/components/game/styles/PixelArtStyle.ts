@@ -167,20 +167,17 @@ export const PixelArtStyle: RenderStyle = {
     };
 
     const drawCurve = (from: { dx: number; dy: number }, to: { dx: number; dy: number }) => {
-      // Control point = shared diamond vertex between the two edges
-      const cpx = (from.dx + to.dx) * hw;
-      const cpy = (from.dy + to.dy) * hh;
       ctx.strokeStyle = '#8B4513';
       ctx.lineWidth = railW * 4;
       ctx.beginPath();
       ctx.moveTo(from.dx * hw, from.dy * hh);
-      ctx.quadraticCurveTo(cpx, cpy, to.dx * hw, to.dy * hh);
+      ctx.quadraticCurveTo(0, 0, to.dx * hw, to.dy * hh);
       ctx.stroke();
       ctx.strokeStyle = '#C0C0C0';
       ctx.lineWidth = railW;
       ctx.beginPath();
       ctx.moveTo(from.dx * hw, from.dy * hh);
-      ctx.quadraticCurveTo(cpx, cpy, to.dx * hw, to.dy * hh);
+      ctx.quadraticCurveTo(0, 0, to.dx * hw, to.dy * hh);
       ctx.stroke();
     };
 
