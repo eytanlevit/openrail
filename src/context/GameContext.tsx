@@ -296,8 +296,12 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
           }
         }
         // Also connect if next position in the build list
-        const nextInList = positions.find(p => p.x === nx && p.y === ny);
-        if (nextInList && !connections.includes(dir)) {
+        const posIndex = positions.indexOf(pos);
+        const prevPos = posIndex > 0 ? positions[posIndex - 1] : null;
+        const nextPos = posIndex < positions.length - 1 ? positions[posIndex + 1] : null;
+        const isSequentialNeighbor = (prevPos && prevPos.x === nx && prevPos.y === ny) ||
+                                      (nextPos && nextPos.x === nx && nextPos.y === ny);
+        if (isSequentialNeighbor && !connections.includes(dir)) {
           connections.push(dir);
         }
       }

@@ -420,7 +420,7 @@ export default function CanvasRenderer() {
 
       // Check which positions failed to build and show error feedback
       const state = gameStateRef.current;
-      if (state && previewPath.length > 1) {
+      if (state && previewPath.length > 0) {
         const now = Date.now();
         for (const pos of previewPath) {
           const tile = state.map.tiles[pos.y]?.[pos.x];

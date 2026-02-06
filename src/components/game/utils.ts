@@ -37,8 +37,8 @@ export function screenToGrid(
   const gxPlusGy = worldY / HALF_TILE_H;
 
   return {
-    x: Math.floor((gxMinusGy + gxPlusGy) / 2),
-    y: Math.floor((gxPlusGy - gxMinusGy) / 2),
+    x: Math.round((gxMinusGy + gxPlusGy) / 2),
+    y: Math.round((gxPlusGy - gxMinusGy) / 2),
   };
 }
 
