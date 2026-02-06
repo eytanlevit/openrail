@@ -355,7 +355,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
         tile.trackId = piece.id;
       }
 
-      // Update neighbor track types
+      // Update neighbor track types (immutable updates)
       for (const piece of newPieces) {
         const dirs: Direction[] = [Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST];
         const offsets: Record<Direction, { dx: number; dy: number }> = {
@@ -373,9 +373,13 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
               : dir === Direction.SOUTH ? Direction.NORTH
               : dir === Direction.EAST ? Direction.WEST : Direction.EAST;
             if (!neighbor.connections.includes(oppositeDir)) {
-              neighbor.connections.push(oppositeDir);
-              // Re-determine type
-              neighbor.type = determineTrackType(neighbor.connections);
+              const updatedConnections = [...neighbor.connections, oppositeDir];
+              const updated: TrackPiece = {
+                ...neighbor,
+                connections: updatedConnections,
+                type: determineTrackType(updatedConnections),
+              };
+              state.trackPieces.set(neighborKey, updated);
             }
           }
         }

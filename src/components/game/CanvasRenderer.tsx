@@ -45,6 +45,9 @@ export default function CanvasRenderer() {
   const hoverTile = useRef<{ x: number; y: number } | null>(null);
   const hoverDirty = useRef(false);
 
+  // Build error feedback
+  const buildErrors = useRef<{ x: number; y: number; time: number }[]>([]);
+
   // Track drag
   const { dragState, startDrag, updateDrag, endDrag, cancelDrag } = useTrackDrag();
 
@@ -213,12 +216,39 @@ export default function CanvasRenderer() {
       const state = gameStateRef.current;
       for (const pos of drag.previewPath) {
         const tile = state?.map.tiles[pos.y]?.[pos.x];
-        const valid = tile && tile.terrain !== TerrainType.WATER;
+        const valid = tile
+          && tile.terrain !== TerrainType.WATER
+          && !tile.hasTrack
+          && !tile.buildingId;
         const screen = gridToScreen(pos.x, pos.y, tile?.elevation || 0);
         const sx = screen.x * cam.zoom + cam.x;
         const sy = screen.y * cam.zoom + cam.y;
         style.drawTrackPreview(ctx, sx, sy, cam.zoom, !!valid);
       }
+    }
+
+    // Draw build errors (red X marks that fade after 1 second)
+    const now = Date.now();
+    buildErrors.current = buildErrors.current.filter(e => now - e.time < 1000);
+    for (const err of buildErrors.current) {
+      const state = gameStateRef.current;
+      const tile = state?.map.tiles[err.y]?.[err.x];
+      const screen = gridToScreen(err.x, err.y, tile?.elevation || 0);
+      const sx = screen.x * cam.zoom + cam.x;
+      const sy = screen.y * cam.zoom + cam.y;
+      const alpha = 1 - (now - err.time) / 1000;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = '#FF0000';
+      ctx.lineWidth = 3 * cam.zoom;
+      const size = 10 * cam.zoom;
+      ctx.beginPath();
+      ctx.moveTo(sx - size, sy - size);
+      ctx.lineTo(sx + size, sy + size);
+      ctx.moveTo(sx + size, sy - size);
+      ctx.lineTo(sx - size, sy + size);
+      ctx.stroke();
+      ctx.restore();
     }
 
     // Draw hover tile
@@ -355,7 +385,7 @@ export default function CanvasRenderer() {
       const dx = e.clientX - lastMouseX.current;
       const dy = e.clientY - lastMouseY.current;
 
-      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
+      if (Math.abs(dx) > 8 || Math.abs(dy) > 8) {
         isDragging.current = true;
       }
 
@@ -384,7 +414,21 @@ export default function CanvasRenderer() {
 
     // End track drag
     if (selectedTool === 'track' && dragState.current.isDragging) {
+      // Capture preview path before endDrag clears it
+      const previewPath = [...dragState.current.previewPath];
       endDrag();
+
+      // Check which positions failed to build and show error feedback
+      const state = gameStateRef.current;
+      if (state && previewPath.length > 1) {
+        const now = Date.now();
+        for (const pos of previewPath) {
+          const tile = state.map.tiles[pos.y]?.[pos.x];
+          if (!tile || tile.terrain === TerrainType.WATER || tile.buildingId) {
+            buildErrors.current.push({ x: pos.x, y: pos.y, time: now });
+          }
+        }
+      }
       return;
     }
 
