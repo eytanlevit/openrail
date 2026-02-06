@@ -191,6 +191,25 @@ export const ProceduralStyle: RenderStyle = {
       }
     };
 
+    // Helper for branch half-line from edge midpoint to tile center
+    const drawBranch = (dx: number, dy: number) => {
+      ctx.strokeStyle = '#6D4C41';
+      ctx.lineWidth = zoom * 6;
+      ctx.beginPath();
+      ctx.moveTo(dx * hw, dy * hh);
+      ctx.lineTo(0, 0);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#AAAAAA';
+      ctx.lineWidth = zoom * 1.5;
+      for (const sign of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(dx * hw + sign * dy * railGap, dy * hh + sign * (-dx) * railGap);
+        ctx.lineTo(sign * dy * railGap * 0.3, sign * (-dx) * railGap * 0.3);
+        ctx.stroke();
+      }
+    };
+
     // Direction vectors in screen space (isometric)
     // N = up-right (y-1), S = down-left (y+1), E = down-right (x+1), W = up-left (x-1)
     const N = { dx: 0.5, dy: -0.5 };
@@ -221,25 +240,21 @@ export const ProceduralStyle: RenderStyle = {
         drawStraight(N.dx, N.dy);
         drawStraight(E.dx, E.dy);
         break;
-      case TrackType.T_NORTH:
+      case TrackType.T_NORTH: // missing N, through=EW, branch=S
         drawStraight(E.dx, E.dy);
-        drawCurve(S.dx, S.dy, E.dx, E.dy);
-        drawCurve(S.dx, S.dy, W.dx, W.dy);
+        drawBranch(S.dx, S.dy);
         break;
-      case TrackType.T_SOUTH:
+      case TrackType.T_SOUTH: // missing S, through=EW, branch=N
         drawStraight(E.dx, E.dy);
-        drawCurve(N.dx, N.dy, E.dx, E.dy);
-        drawCurve(N.dx, N.dy, W.dx, W.dy);
+        drawBranch(N.dx, N.dy);
         break;
-      case TrackType.T_EAST:
+      case TrackType.T_EAST: // missing E, through=NS, branch=W
         drawStraight(N.dx, N.dy);
-        drawCurve(E.dx, E.dy, N.dx, N.dy);
-        drawCurve(E.dx, E.dy, S.dx, S.dy);
+        drawBranch(W.dx, W.dy);
         break;
-      case TrackType.T_WEST:
+      case TrackType.T_WEST: // missing W, through=NS, branch=E
         drawStraight(N.dx, N.dy);
-        drawCurve(W.dx, W.dy, N.dx, N.dy);
-        drawCurve(W.dx, W.dy, S.dx, S.dy);
+        drawBranch(E.dx, E.dy);
         break;
       case TrackType.TERMINUS_N:
       case TrackType.TERMINUS_S:
@@ -249,13 +264,13 @@ export const ProceduralStyle: RenderStyle = {
       case TrackType.TERMINUS_W:
         drawStraight(E.dx, E.dy);
         break;
-      case TrackType.SWITCH_LEFT:
+      case TrackType.SWITCH_LEFT: // NS through + W branch
         drawStraight(N.dx, N.dy);
-        drawCurve(S.dx, S.dy, W.dx, W.dy);
+        drawBranch(W.dx, W.dy);
         break;
-      case TrackType.SWITCH_RIGHT:
+      case TrackType.SWITCH_RIGHT: // NS through + E branch
         drawStraight(N.dx, N.dy);
-        drawCurve(S.dx, S.dy, E.dx, E.dy);
+        drawBranch(E.dx, E.dy);
         break;
     }
 

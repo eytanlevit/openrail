@@ -321,6 +321,34 @@ export const IsoCityStyle: RenderStyle = {
       }
     };
 
+    const drawBranch = (d: { dx: number; dy: number }) => {
+      // Ballast
+      ctx.strokeStyle = '#9E9E9E';
+      ctx.lineWidth = zoom * 8;
+      ctx.beginPath();
+      ctx.moveTo(d.dx * hw, d.dy * hh);
+      ctx.lineTo(0, 0);
+      ctx.stroke();
+      // Ties
+      ctx.strokeStyle = '#5D4037';
+      ctx.lineWidth = zoom * 5;
+      ctx.setLineDash([zoom * 2, zoom * 4]);
+      ctx.beginPath();
+      ctx.moveTo(d.dx * hw, d.dy * hh);
+      ctx.lineTo(0, 0);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      // Rails
+      ctx.strokeStyle = '#BDBDBD';
+      ctx.lineWidth = zoom * 1.5;
+      for (const sign of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(d.dx * hw + sign * d.dy * railGap, d.dy * hh + sign * (-d.dx) * railGap);
+        ctx.lineTo(sign * d.dy * railGap * 0.3, sign * (-d.dx) * railGap * 0.3);
+        ctx.stroke();
+      }
+    };
+
     switch (track.type) {
       case TrackType.STRAIGHT_NS: drawStraight(N, S); break;
       case TrackType.STRAIGHT_EW: drawStraight(E, W); break;
@@ -329,14 +357,14 @@ export const IsoCityStyle: RenderStyle = {
       case TrackType.CURVE_SE: drawCurve(S, E); break;
       case TrackType.CURVE_SW: drawCurve(S, W); break;
       case TrackType.CROSS: drawStraight(N, S); drawStraight(E, W); break;
-      case TrackType.T_NORTH: drawStraight(E, W); drawCurve(S, E); drawCurve(S, W); break;
-      case TrackType.T_SOUTH: drawStraight(E, W); drawCurve(N, E); drawCurve(N, W); break;
-      case TrackType.T_EAST: drawStraight(N, S); drawCurve(E, N); drawCurve(E, S); break;
-      case TrackType.T_WEST: drawStraight(N, S); drawCurve(W, N); drawCurve(W, S); break;
+      case TrackType.T_NORTH: drawStraight(E, W); drawBranch(S); break;
+      case TrackType.T_SOUTH: drawStraight(E, W); drawBranch(N); break;
+      case TrackType.T_EAST: drawStraight(N, S); drawBranch(W); break;
+      case TrackType.T_WEST: drawStraight(N, S); drawBranch(E); break;
       case TrackType.TERMINUS_N: case TrackType.TERMINUS_S: drawStraight(N, S); break;
       case TrackType.TERMINUS_E: case TrackType.TERMINUS_W: drawStraight(E, W); break;
-      case TrackType.SWITCH_LEFT: drawStraight(N, S); drawCurve(S, W); break;
-      case TrackType.SWITCH_RIGHT: drawStraight(N, S); drawCurve(S, E); break;
+      case TrackType.SWITCH_LEFT: drawStraight(N, S); drawBranch(W); break;
+      case TrackType.SWITCH_RIGHT: drawStraight(N, S); drawBranch(E); break;
     }
 
     ctx.restore();

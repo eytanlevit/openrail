@@ -181,6 +181,21 @@ export const PixelArtStyle: RenderStyle = {
       ctx.stroke();
     };
 
+    const drawBranch = (d: { dx: number; dy: number }) => {
+      ctx.strokeStyle = '#8B4513';
+      ctx.lineWidth = railW * 4;
+      ctx.beginPath();
+      ctx.moveTo(d.dx * hw, d.dy * hh);
+      ctx.lineTo(0, 0);
+      ctx.stroke();
+      ctx.strokeStyle = '#C0C0C0';
+      ctx.lineWidth = railW;
+      ctx.beginPath();
+      ctx.moveTo(d.dx * hw, d.dy * hh);
+      ctx.lineTo(0, 0);
+      ctx.stroke();
+    };
+
     switch (track.type) {
       case TrackType.STRAIGHT_NS: drawLine(N, S); break;
       case TrackType.STRAIGHT_EW: drawLine(E, W); break;
@@ -189,14 +204,14 @@ export const PixelArtStyle: RenderStyle = {
       case TrackType.CURVE_SE: drawCurve(S, E); break;
       case TrackType.CURVE_SW: drawCurve(S, W); break;
       case TrackType.CROSS: drawLine(N, S); drawLine(E, W); break;
-      case TrackType.T_NORTH: drawLine(E, W); drawCurve(S, E); drawCurve(S, W); break;
-      case TrackType.T_SOUTH: drawLine(E, W); drawCurve(N, E); drawCurve(N, W); break;
-      case TrackType.T_EAST: drawLine(N, S); drawCurve(E, N); drawCurve(E, S); break;
-      case TrackType.T_WEST: drawLine(N, S); drawCurve(W, N); drawCurve(W, S); break;
+      case TrackType.T_NORTH: drawLine(E, W); drawBranch(S); break;
+      case TrackType.T_SOUTH: drawLine(E, W); drawBranch(N); break;
+      case TrackType.T_EAST: drawLine(N, S); drawBranch(W); break;
+      case TrackType.T_WEST: drawLine(N, S); drawBranch(E); break;
       case TrackType.TERMINUS_N: case TrackType.TERMINUS_S: drawLine(N, S); break;
       case TrackType.TERMINUS_E: case TrackType.TERMINUS_W: drawLine(E, W); break;
-      case TrackType.SWITCH_LEFT: drawLine(N, S); drawCurve(S, W); break;
-      case TrackType.SWITCH_RIGHT: drawLine(N, S); drawCurve(S, E); break;
+      case TrackType.SWITCH_LEFT: drawLine(N, S); drawBranch(W); break;
+      case TrackType.SWITCH_RIGHT: drawLine(N, S); drawBranch(E); break;
     }
 
     ctx.restore();
